@@ -1,5 +1,5 @@
 export const CONTACT = {
-  NAME: "Linsey",
+  NAME: "Lynsey",
   PHONE: "(301) 861-8428",
   TEL: 3018618428,
   ADDRESS: {
