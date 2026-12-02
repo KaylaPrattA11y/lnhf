@@ -297,6 +297,11 @@
   color: #b91c1c;
 }
 
+.admin-badge--datePassed {
+  background: #f1f5f9;
+  color: #334155;
+}
+
 .admin-badge--visitor-hidden {
   background: #fff7ed;
   color: #9a3412;

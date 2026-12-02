@@ -55,9 +55,11 @@ const vendorsGrouped = normalizedVendors
   .sort((a, b) => {
     const byCategory = (serviceRank.get(a.service) ?? 999) - (serviceRank.get(b.service) ?? 999);
     if (byCategory !== 0) return byCategory;
+    const aSortOrder = a.vendor.sortOrder ?? 99;
+    const bSortOrder = b.vendor.sortOrder ?? 99;
+    if (aSortOrder !== bSortOrder) return aSortOrder - bSortOrder;
     const byName = a.vendor.name.localeCompare(b.vendor.name);
-    if (byName !== 0) return byName;
-    return (a.vendor.sortOrder ?? 99) - (b.vendor.sortOrder ?? 99);
+    return byName;
   })
   .reduce<Record<string, typeof normalizedVendors>>((groups, item) => {
     if (!groups[item.service]) groups[item.service] = [];

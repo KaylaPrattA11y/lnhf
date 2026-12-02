@@ -82,6 +82,7 @@ interface WeddingPaymentReceived {
 interface Wedding {
   _id: string;
   status: 'active' | 'cancelled';
+  datePassed: boolean;
   bride: { fullName: string; email?: string; phone?: string };
   groom: { fullName: string; email?: string; phone?: string };
   otherContacts: WeddingContact[];
@@ -111,6 +112,40 @@ interface WeddingFormErrors {
   paymentLabels: Record<number, string>;
   paymentValues: Record<number, string>;
 }
+
+interface WeddingStatus {
+  status: 'active' | 'cancelled';
+  datePassed?: boolean;
+}
+
+const getWeddingStatus = (wedding: Wedding): WeddingStatus => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const weddingDateObj = new Date(`${wedding.weddingDate}T00:00:00`);
+  const datePassed = weddingDateObj < today;
+  
+  return {
+    status: wedding.status,
+    datePassed,
+  };
+};
+
+const getStatusDisplay = (wedding: Wedding): string[] => {
+  const { status, datePassed } = getWeddingStatus(wedding);
+  const statuses: string[] = [];
+  
+  if (datePassed) {
+    statuses.push('datePassed');
+  }
+  if (status === 'cancelled') {
+    statuses.push('cancelled');
+  }
+  if (statuses.length === 0) {
+    statuses.push('active');
+  }
+  
+  return statuses;
+};
 
 function money(value: number) {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
@@ -869,7 +904,7 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
     body { font-family: Georgia, serif; padding: 24px; }
     h1, h2 { margin-bottom: 8px; }
     table { width: 100%; border-collapse: collapse; margin-bottom: 16px; table-layout: fixed; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; word-break: break-word; }
     .right { text-align: right; font-weight: 700; }
     small { display: block; font-weight: 400; }
     .print-section { break-inside: avoid; page-break-inside: avoid; }
@@ -884,13 +919,13 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
   const renderWeddingPrintSection = (wedding: Wedding) => {
     const contactRows = [
       {
-        role: 'Bride',
+        role: 'Betrothed 1',
         name: wedding.bride.fullName,
         email: wedding.bride.email ?? '',
         phone: wedding.bride.phone ?? '',
       },
       {
-        role: 'Groom',
+        role: 'Betrothed 2',
         name: wedding.groom.fullName,
         email: wedding.groom.email ?? '',
         phone: wedding.groom.phone ?? '',
@@ -1055,17 +1090,29 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
     }),
     columnHelper.accessor('status', {
       header: 'Status',
-      cell: (info) => <span className={`admin-badge admin-badge--${info.getValue()}`}>{info.getValue()}</span>,
+      cell: (info) => {
+        const wedding = info.row.original;
+        const statuses = getStatusDisplay(wedding);
+        return (
+          <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+            {statuses.map((status) => (
+              <span key={status} className={`admin-badge admin-badge--${status}`}>
+                {status === 'datePassed' ? 'Date Passed' : status}
+              </span>
+            ))}
+          </div>
+        );
+      },
       filterFn: 'equals',
     }),
     columnHelper.accessor((row) => row.bride.fullName, {
       id: 'bride',
-      header: 'Bride',
+      header: 'Betrothed 1',
       cell: (info) => info.getValue(),
     }),
     columnHelper.accessor((row) => row.groom.fullName, {
       id: 'groom',
-      header: 'Groom',
+      header: 'Betrothed 2',
       cell: (info) => info.getValue(),
     }),
     columnHelper.accessor('finalCost', {
@@ -1085,20 +1132,21 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
       enableSorting: false,
       cell: (info) => {
         const wedding = info.row.original;
+        const { datePassed } = getWeddingStatus(wedding);
         return (
           <div className="admin-td-actions">
             <button aria-label="Edit wedding" className="admin-btn admin-btn--warn" onClick={() => fillFormForEdit(wedding)}>
               {ICONS.Edit}
             </button>
-            {wedding.status === 'active' ? (
+            {wedding.status === 'active' && !datePassed ? (
               <button aria-label="Suspend wedding" className="admin-btn admin-btn--muted" onClick={() => updateWeddingStatus(wedding, 'cancelled')}>
                 {ICONS.PauseOutlineRounded}
               </button>
-            ) : (
+            ) : !datePassed ? (
               <button aria-label="Reactivate wedding" className="admin-btn admin-btn--good" onClick={() => updateWeddingStatus(wedding, 'active')}>
                 {ICONS.Play}
               </button>
-            )}
+            ) : null}
             <button aria-label="Delete wedding" className="admin-btn admin-btn--danger" onClick={() => deleteWedding(wedding._id)}>
               {ICONS.Delete}
             </button>
@@ -1189,7 +1237,7 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
                   <input
                     className="form-input table-search"
                     type="search"
-                    placeholder="Enter bride or groom name"
+                    placeholder="Enter name of betrothed"
                     value={globalFilter}
                     onChange={(e) => setGlobalFilter(e.target.value)}
                   />
@@ -1293,7 +1341,7 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
           </summary>
           <form className="admin-manager__grid" style={{ padding: 'var(--space-4)' }} onSubmit={saveWedding} noValidate>
             <fieldset className="admin-manager__fieldset">
-              <legend>Bride</legend>
+              <legend>Betrothed 1</legend>
               <div className="form-group">
                 <label className="form-label" htmlFor="wedding-bride-name">Full Name *</label>
                 <input
@@ -1324,7 +1372,7 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
             </fieldset>
 
             <fieldset className="admin-manager__fieldset">
-              <legend>Groom</legend>
+              <legend>Betrothed 2</legend>
               <div className="form-group">
                 <label className="form-label" htmlFor="wedding-groom-name">Full Name *</label>
                 <input
