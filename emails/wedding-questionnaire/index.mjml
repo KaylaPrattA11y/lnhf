@@ -1,0 +1,88 @@
+<mjml>
+  <mj-head>
+    <mj-font name="Cormorant Garamond"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&display=swap" />
+    <mj-font name="Jost"
+      href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;600;700&display=swap" />
+    <mj-style inline="inline">
+      a {
+        color: blue;
+      }
+      .bg-arabesque {
+        --s: 50px;
+        --c1: #f1efe9;
+        --c2: #f9f5f1;
+        --t: calc(var(--s) / 10);
+        --_c: #0000 calc(98% - var(--t)), var(--c1) calc(100% - var(--t)) 98%, #0000;
+        --_s: calc(2 * var(--s)) calc(5 * var(--s) / 2);
+        --_r0: /var(--_s) radial-gradient(calc(var(--s)/2) at 0 20%,var(--_c));
+        --_r1: /var(--_s) radial-gradient(calc(var(--s)/2) at 100% 20%,var(--_c));
+        background: #f5f0e8;
+        background: 0 0 var(--_r0), calc(-1 * var(--s)) calc(5 * var(--s) / 4) var(--_r0), var(--s) 0 var(--_r1), 0 calc(5 * var(--s) / 4) var(--_r1), conic-gradient(at var(--t) calc(20% + 2 * var(--t)), #0000 75%, var(--c1) 0) calc(var(--t) / -2) calc(var(--s) - var(--t)) / var(--s) calc(5 * var(--s) / 4), repeating-conic-gradient(var(--c2) 0 25%, #0000 0 50%) var(--s) calc(var(--s) / -8) / var(--_s), conic-gradient(from 90deg at var(--t) var(--t), var(--c2) 25%, var(--c1) 0) calc((var(--s) - var(--t)) / 2) calc((var(--s) - var(--t)) / 2) / var(--s) calc(5 * var(--s) / 4);
+      }
+      .panel {
+        background: #faf8f3;
+        border-inline: 1px solid #e8e2d6;
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body css-class="bg-arabesque">
+    <mj-section css-class="panel">
+      <mj-column >
+        <mj-image src="https://lowernotleyhallfarm.com/images/logo.png" width="150px" href="https://lowernotleyhallfarm.com" />
+        <mj-text font-family="'Cormorant Garamond', Georgia, serif" font-weight="400" align="center">
+          <h1 style="margin: 0;">Lower Notley Hall Farm</h1>
+        </mj-text>
+        <mj-text 
+          font-family="'Jost', Helvetica, Arial, sans-serif"
+          font-size="14px" 
+          font-weight="300"
+          text-transform="uppercase"
+          color="#b5924c" align="center"
+        >
+          Southern Maryland Waterfront Weddings
+        </mj-text>
+        <mj-divider border-color="#b5924c"></mj-divider>
+      </mj-column>
+    </mj-section>
+    <mj-section css-class="panel">
+      <mj-column>
+        <mj-text font-size="20px" color="#b5924c" font-family="'Jost', Helvetica, Arial, sans-serif" line-height="1.5">Wedding Planning Questionnaire</mj-text>
+        <mj-text font-size="16px" font-weight="300" color="#000000" font-family="'Jost', Helvetica, Arial, sans-serif" line-height="1.5">We're excited to help you plan your special day at Lower Notley Hall Farm. To get started, please fill out our wedding planning questionnaire. Your responses will help us better understand your preferences and ensure a memorable experience.</mj-text>
+        <mj-text font-size="16px" font-weight="300" color="#000000" font-family="'Jost', Helvetica, Arial, sans-serif" line-height="1.5">To begin, copy the <strong>Access code</strong> below and click the questionnaire button:</mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#3d2e1e">
+      <mj-column >
+        <mj-text font-size="12px" font-weight="300" color="#ffffff" font-family="'Jost', Helvetica, Arial, sans-serif" align="center" padding="0">Access code:</mj-text> 
+        <mj-text font-size="16px" font-weight="700" color="#ffffff" font-family="'Jost', Helvetica, Arial, sans-serif" align="center" padding="6px 0">{{password}}</mj-text> 
+      </mj-column>
+      <mj-column>
+        <mj-button href="https://lowernotleyhallfarm.com/wedding-questionnaire/login/" background-color="#b5924c" color="#ffffff" font-family="'Jost', Helvetica, Arial, sans-serif" padding="0">
+          Fill Out Questionnaire
+        </mj-button>
+      </mj-column>
+    </mj-section>
+    <mj-section css-class="panel">
+      <mj-column>
+        <mj-text font-size="16px" font-weight="300" color="#000000" font-family="'Jost', Helvetica, Arial, sans-serif" line-height="1.5">Button not working? Copy the link below:</mj-text>
+        <mj-text>https://lowernotleyhallfarm.com/wedding-questionnaire/login/</mj-text>
+        <mj-divider border-color="#b5924c"></mj-divider>
+        <mj-text font-size="16px" font-weight="300" color="#000000" font-family="'Jost', Helvetica, Arial, sans-serif" line-height="1.5">Having trouble accessing the questionnaire?</mj-text>
+        <mj-text font-size="16px" font-weight="300" color="#000000" font-family="'Jost', Helvetica, Arial, sans-serif" line-height="1.5">Please contact Lynsey for assistance at (301) 861-8428.</mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#2b2b2c" full-width="full-width">
+      <mj-column>
+        <mj-text font-size="14px" color="#ffffff" font-family="'Jost', Helvetica, Arial, sans-serif" align="center">
+          &copy; {{ currentYear }} Lower Notley Hall Farm, LLC. All rights reserved.
+        </mj-text>
+        <mj-text font-size="12px" color="#ffffff" font-family="'Jost', Helvetica, Arial, sans-serif" align="center" line-height="1.5">
+          36290 Notley Manor Ln.<br/>
+          Chaptico, MD 20621<br/>
+          (301) 861-8428
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

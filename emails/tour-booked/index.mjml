@@ -27,22 +27,10 @@
     </mj-style>
   </mj-head>
   <mj-body css-class="bg-arabesque">
-    <mj-section background-color="#2b2b2c" full-width="full-width">
-      <mj-column>
-        <mj-navbar base-url="https://lowernotleyhallfarm.com" hamburger="hamburger" ico-color="#ffffff">
-            <mj-navbar-link href="/about/" color="#ffffff">About</mj-navbar-link>
-            <mj-navbar-link href="/tours/" color="#ffffff">Book a Tour</mj-navbar-link>
-            <mj-navbar-link href="/pricing/" color="#ffffff">Pricing</mj-navbar-link>
-            <mj-navbar-link href="/faqs/" color="#ffffff">FAQs</mj-navbar-link>
-        </mj-navbar>
-      </mj-column>
-    </mj-section>
     <mj-section css-class="panel">
-      <mj-column width="250px">
-        <mj-image src="https://lowernotleyhallfarm.com/images/logo.png" />
-      </mj-column>
-      <mj-column>
-        <mj-text font-family="'Cormorant Garamond', Georgia, serif" font-weight="400">
+      <mj-column >
+        <mj-image src="https://lowernotleyhallfarm.com/images/logo.png" width="150px" href="https://lowernotleyhallfarm.com" />
+        <mj-text font-family="'Cormorant Garamond', Georgia, serif" font-weight="400" align="center">
           <h1 style="margin: 0;">Lower Notley Hall Farm</h1>
         </mj-text>
         <mj-text 
@@ -50,50 +38,33 @@
           font-size="14px" 
           font-weight="300"
           text-transform="uppercase"
-          color="#b5924c"
+          color="#b5924c" align="center"
         >
           Southern Maryland Waterfront Weddings
         </mj-text>
         <mj-divider border-color="#b5924c"></mj-divider>
-        <mj-text 
-          font-family="'Jost', Helvetica, Arial, sans-serif" 
-          font-size="14px" 
-          font-weight="300"
-          color="#000000"
-        >
-          <p>36290 Notley Manor Ln, Chaptico, MD 20621</p>
-          <p>(301) 861-8428</p>
-        </mj-text>
       </mj-column>
     </mj-section>
     <mj-section css-class="panel">
       <mj-column>
-        <mj-text font-size="20px" color="#b5924c" font-family="'Jost', Helvetica, Arial, sans-serif">{{ name }}, your private tour at Lower Notley Hall Farm has been booked.</mj-text>
-        <mj-text font-size="16px" font-weight="300" color="#000000" font-family="'Jost', Helvetica, Arial, sans-serif">We look forward to welcoming you to our farm.</mj-text>
-        <mj-text font-size="16px" font-weight="300" color="#000000" font-family="'Jost', Helvetica, Arial, sans-serif">For your convenience, add your upcoming private tour at Lower Notley Hall Farm to your calendar with the buttons below:</mj-text>
+        <mj-text font-size="20px" color="#b5924c" font-family="'Jost', Helvetica, Arial, sans-serif" line-height="1.5">{{ name }}, your private tour at Lower Notley Hall Farm has been booked.</mj-text>
+        <mj-text font-size="16px" font-weight="300" color="#000000" font-family="'Jost', Helvetica, Arial, sans-serif" line-height="1.5">We look forward to welcoming you to our farm.</mj-text>
+        <mj-text font-size="16px" font-weight="300" color="#000000" font-family="'Jost', Helvetica, Arial, sans-serif" line-height="1.5">For your convenience, add your upcoming private tour at Lower Notley Hall Farm to your calendar with the buttons below:</mj-text>
       </mj-column>
     </mj-section>
-    <mj-section css-class="panel">
-      <mj-column>
+    <mj-section background-color="#3d2e1e">
+      <mj-column >
         <mj-button
           href="{{ googleCalendarUrl }}"
-          background-color="#1e40af"
-          color="#ffffff"
-          font-family="'Jost', Helvetica, Arial, sans-serif"
-          font-size="12px"
-          font-weight="600"
+          background-color="#b5924c" color="#ffffff" font-family="'Jost', Helvetica, Arial, sans-serif" padding="0"
         >
           Add Tour to Google Calendar
-        </mj-button>
+        </mj-button> 
       </mj-column>
       <mj-column>
         <mj-button
           href="{{ icsCalendarUrl }}"
-          background-color="#1e40af"
-          color="#ffffff"
-          font-family="'Jost', Helvetica, Arial, sans-serif"
-          font-size="12px"
-          font-weight="600"
+          background-color="#b5924c" color="#ffffff" font-family="'Jost', Helvetica, Arial, sans-serif" padding="0"
         >
           Download Tour as Calendar .ICS
         </mj-button>
@@ -101,13 +72,18 @@
     </mj-section>
     <mj-section css-class="panel">
       <mj-column>
-        <mj-text font-size="16px" font-weight="300" color="#000000" font-family="'Jost', Helvetica, Arial, sans-serif">In the meantime, feel free to explore our website and <a href="https://lowernotleyhallfarm.com/about/">learn more about our farm</a> and get answers to <a href="https://lowernotleyhallfarm.com/faqs/">frequently asked questions</a>.</mj-text>
+        <mj-text font-size="16px" font-weight="300" color="#000000" font-family="'Jost', Helvetica, Arial, sans-serif" line-height="1.5">In the meantime, feel free to explore our website and <a href="https://lowernotleyhallfarm.com/about/">learn more about our farm</a> and get answers to <a href="https://lowernotleyhallfarm.com/faqs/">frequently asked questions</a>.</mj-text>
       </mj-column>
     </mj-section>
     <mj-section background-color="#2b2b2c" full-width="full-width">
       <mj-column>
         <mj-text font-size="14px" color="#ffffff" font-family="'Jost', Helvetica, Arial, sans-serif" align="center">
           &copy; {{ currentYear }} Lower Notley Hall Farm, LLC. All rights reserved.
+        </mj-text>
+        <mj-text font-size="12px" color="#ffffff" font-family="'Jost', Helvetica, Arial, sans-serif" align="center" line-height="1.5">
+          36290 Notley Manor Ln.<br/>
+          Chaptico, MD 20621<br/>
+          (301) 861-8428
         </mj-text>
       </mj-column>
     </mj-section>
