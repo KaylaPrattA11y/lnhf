@@ -36,9 +36,9 @@ const pricingEntries = entries
 
   <Nav slot="nav" />
 
-  <main class="admin-page">
+  <div class="admin-page">
     <WeddingsAdmin client:only="react" pricingEntries={pricingEntries} />
-  </main>
+  </div>
 
   <Footer slot="footer" />
 </BaseLayout>

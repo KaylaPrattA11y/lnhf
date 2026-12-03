@@ -25,9 +25,9 @@ const tourTimeSlots = (await getPublishedCollection('tourTimeSlots'))
 
   <Nav slot="nav" />
 
-  <main class="admin-page">
+  <div class="admin-page">
     <ToursAdmin client:only="react" timeSlotOptions={tourTimeSlots} />
-  </main>
+  </div>
 
   <Footer slot="footer" />
 </BaseLayout>
