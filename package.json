@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.0",
+    "@astrojs/netlify": "^8.2.14",
     "@astrojs/react": "^4.2.0",
     "@astrojs/sitemap": "^3.7.3",
     "@fontsource-variable/cormorant-garamond": "^5.2.6",

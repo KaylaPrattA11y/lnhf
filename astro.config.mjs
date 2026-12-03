@@ -4,6 +4,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import icon from 'astro-icon';
 import astroPassword from 'astro-password';
+import netlify from '@astrojs/netlify';
 
 export default defineConfig({
   site: 'https://lowernotleyhallfarm.com/',
@@ -23,6 +24,7 @@ export default defineConfig({
     }),
   ],
   output: 'static',
+  adapter: netlify(),
   trailingSlash: 'always',
   vite: {
   optimizeDeps: {
