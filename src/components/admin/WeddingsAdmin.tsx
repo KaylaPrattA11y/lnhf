@@ -245,6 +245,8 @@ function getBalanceRemaining(wedding: Pick<Wedding, 'finalCost' | 'paymentsRecei
   return Number(wedding.finalCost || 0) - getPaymentsReceivedTotal(wedding);
 }
 
+const weddingQuestionnaireTextblock = `Please take a moment to fill out our wedding questionnaire. Your responses will help us better understand your preferences and ensure a memorable experience at Lower Notley Hall Farm.\n\nPlease login with access code at: ${import.meta.env.SITE}wedding-questionnaire/login/\n\nAccess Code: ${import.meta.env.PUBLIC_WEDDING_QUESTIONNAIRE_PASSWORD}`;
+
 const columnHelper = createColumnHelper<Wedding>();
 
 const globalFilterFn: FilterFn<Wedding> = (row, _columnId, filterValue: string) => {
@@ -328,6 +330,7 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
   const [exporting, setExporting] = useState(false);
   const [questionnaireEmails, setQuestionnaireEmails] = useState('');
   const [sendingQuestionnaire, setSendingQuestionnaire] = useState(false);
+  const [copiedTextareaStatus, setCopiedTextareaStatus] = useState(false);
   const [copiedLinkStatus, setCopiedLinkStatus] = useState(false);
   const [copiedCodeStatus, setCopiedCodeStatus] = useState(false);
 
@@ -1843,59 +1846,87 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
           <summary className="admin-manager__export-summary">
             <h2 className="admin-manager__section-title">Wedding Questionnaire <small>- Send questionnaire link to guests</small></h2>
           </summary>
-          <p><strong>Option 1:</strong> Copy the questionnaire link and access code below and send it to your guests.</p>
           <div className="admin-manager__export-controls">
-              <div className="form-group">
-                <label className="form-label" htmlFor="wedding-questionnaire-link">Questionnaire Link</label>
+            <div className="form-group form-group-x2">
+              <label className="form-label" htmlFor="wedding-questionnaire-textblock">Share with your guests:</label>
+              <textarea
+                id="wedding-questionnaire-textblock"
+                className="form-input"
+                readOnly
+                value={weddingQuestionnaireTextblock}
+                style={{ minHeight: '100px', userSelect: 'all' }}
+                rows={8}
+              />
+            </div>
+            <div className="form-group is-valign">
+              <button 
+                type="button" 
+                onClick={() => copyToClipboard(weddingQuestionnaireTextblock, setCopiedTextareaStatus)}
+                style={{
+                  backgroundColor: copiedTextareaStatus ? '#4caf50' : undefined,
+                  color: copiedTextareaStatus ? 'white' : undefined,
+                  transition: 'all 0.3s ease',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {copiedTextareaStatus ? '✓ Copied!' : 'Copy Text'}
+              </button>
+            </div>
+          </div>
+          {/* <p><strong>Option 1:</strong> Copy the questionnaire link and access code below and send it to your guests.</p> */}
+          <div className="admin-manager__export-controls">
+            <div className="form-group">
+              <label className="form-label" htmlFor="wedding-questionnaire-link">Questionnaire Link</label>
+              <input
+                type="text"
+                id="wedding-questionnaire-link"
+                className="form-input"
+                value={import.meta.env.SITE + "wedding-questionnaire/login/"}
+                readOnly
+                style={{ flex: 1 }}
+              />
+              <button 
+                type="button" 
+                onClick={() => copyToClipboard(import.meta.env.SITE + "wedding-questionnaire/login/", setCopiedLinkStatus)}
+                style={{
+                  backgroundColor: copiedLinkStatus ? '#4caf50' : undefined,
+                  color: copiedLinkStatus ? 'white' : undefined,
+                  transition: 'all 0.3s ease',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {copiedLinkStatus ? '✓ Copied!' : 'Copy Link'}
+              </button>
+            </div>
+            
+            <div className="form-group">
+              <label className="form-label" htmlFor="wedding-questionnaire-code">Six-Digit Access Code</label>
+              <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
                 <input
                   type="text"
-                  id="wedding-questionnaire-link"
+                  id="wedding-questionnaire-code"
                   className="form-input"
-                  value={import.meta.env.SITE + "wedding-questionnaire/login/"}
+                  value={import.meta.env.PUBLIC_WEDDING_QUESTIONNAIRE_PASSWORD}
                   readOnly
                   style={{ flex: 1 }}
                 />
                 <button 
                   type="button" 
-                  onClick={() => copyToClipboard(import.meta.env.SITE + "wedding-questionnaire/login/", setCopiedLinkStatus)}
+                  onClick={() => copyToClipboard(import.meta.env.PUBLIC_WEDDING_QUESTIONNAIRE_PASSWORD, setCopiedCodeStatus)}
                   style={{
-                    backgroundColor: copiedLinkStatus ? '#4caf50' : undefined,
-                    color: copiedLinkStatus ? 'white' : undefined,
+                    backgroundColor: copiedCodeStatus ? '#4caf50' : undefined,
+                    color: copiedCodeStatus ? 'white' : undefined,
                     transition: 'all 0.3s ease',
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {copiedLinkStatus ? '✓ Copied!' : 'Copy Link'}
+                  {copiedCodeStatus ? '✓ Copied!' : 'Copy Code'}
                 </button>
               </div>
-              
-              <div className="form-group">
-                <label className="form-label" htmlFor="wedding-questionnaire-code">Six-Digit Access Code:</label>
-                <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
-                  <input
-                    type="text"
-                    id="wedding-questionnaire-code"
-                    className="form-input"
-                    value={import.meta.env.PUBLIC_WEDDING_QUESTIONNAIRE_PASSWORD}
-                    readOnly
-                    style={{ flex: 1 }}
-                  />
-                  <button 
-                    type="button" 
-                    onClick={() => copyToClipboard(import.meta.env.PUBLIC_WEDDING_QUESTIONNAIRE_PASSWORD, setCopiedCodeStatus)}
-                    style={{
-                      backgroundColor: copiedCodeStatus ? '#4caf50' : undefined,
-                      color: copiedCodeStatus ? 'white' : undefined,
-                      transition: 'all 0.3s ease',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {copiedCodeStatus ? '✓ Copied!' : 'Copy Code'}
-                  </button>
-                </div>
-              </div>
+            </div>
           </div>
-          <p><strong>Option 2:</strong> Send the questionnaire to your guests via email.</p>
+          
+          {/* <p><strong>Option 2:</strong> Send the questionnaire to your guests via email.</p>
           <div className="admin-manager__export-controls">
             {msg && <div className="admin-manager__msg" style={{ marginBottom: 'var(--space-4)' }}>{msg}</div>}
 
@@ -1927,7 +1958,7 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
                 Email the questionnaire to any guest.
               </small>
             </div>
-          </div>
+          </div> */}
         </details>
       </section>
 
