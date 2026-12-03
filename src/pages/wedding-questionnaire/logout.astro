@@ -1,0 +1,32 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Nav from '@components/layout/Nav.astro';
+import Footer from '@components/layout/Footer.astro';
+import VENUE from '@data/venue';
+---
+
+<BaseLayout
+  title="Wedding Questionnaire"
+  description={`Questionnaire logout page for ${VENUE.NAME} guests.`}
+  robots={{
+    noindex: true,
+    nofollow: true,
+    noarchive: true,
+    nosnippet: true
+  }}
+  >
+  <Nav slot="nav" />
+  <section class="section bg-arabesque" aria-label="Wedding Questionnaire">
+    <div class="container">
+      <p>You have been logged out from the Wedding Questionnaire form. Please check your email for the access code and link to log back in.</p>
+    </div>
+  </section>
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 400px;
+    margin: 0 auto;
+  }
+</style>

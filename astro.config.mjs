@@ -3,6 +3,7 @@ import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import icon from 'astro-icon';
+import astroPassword from 'astro-password';
 
 export default defineConfig({
   site: 'https://lowernotleyhallfarm.com/',
@@ -10,7 +11,16 @@ export default defineConfig({
     react(), 
     mdx(), 
     sitemap(), 
-    icon()
+    icon(),
+    astroPassword({
+      password: process.env.WEDDING_QUESTIONNAIRE_PASSWORD || 'changeme',
+      paths: '/wedding-questionnaire/[...path]',
+      auth: {
+        path: '/wedding-questionnaire/login/',
+        customLoginPage: true
+      },
+      maxAge: 172800, // 48 hours
+    }),
   ],
   output: 'static',
   trailingSlash: 'always',

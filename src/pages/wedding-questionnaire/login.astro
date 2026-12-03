@@ -1,0 +1,40 @@
+---
+import { PasswordLoginForm } from 'astro-password/components'
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Nav from '@components/layout/Nav.astro';
+import Footer from '@components/layout/Footer.astro';
+import VENUE from '@data/venue';
+import CONTACT from '@data/contact';
+---
+
+<BaseLayout
+  title="Wedding Questionnaire"
+  description={`Questionnaire login page for ${VENUE.NAME} guests.`}
+  robots={{
+    noindex: true,
+    nofollow: true,
+    noarchive: true,
+    nosnippet: true
+  }}
+  >
+  <Nav slot="nav" />
+  <section class="section bg-arabesque" aria-label="Wedding Questionnaire">
+    <div class="container">
+      <p>Please enter the 6-digit access code to proceed to the wedding questionnaire.</p>
+      <PasswordLoginForm
+        passwordLabel="Access Code"
+        submitLabel="Access Questionnaire"
+        errorMessage={`Incorrect access code. Please review your email for the access code and try again or contact ${CONTACT.NAME} at ${CONTACT.PHONE} for assistance.`}
+        redirectTo="/wedding-questionnaire/"
+      />
+    </div>
+  </section>
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 400px;
+    margin: 0 auto;
+  }
+</style>

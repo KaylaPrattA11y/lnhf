@@ -1,0 +1,71 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Nav from '@components/layout/Nav.astro';
+import Footer from '@components/layout/Footer.astro';
+import VENUE from '@data/venue';
+---
+
+<BaseLayout
+  title="Wedding Questionnaire"
+  description={`Questionnaire for ${VENUE.NAME} guests.`}
+  robots={{
+    noindex: true,
+    nofollow: true,
+    noarchive: true,
+    nosnippet: true
+  }}
+>
+  <Nav slot="nav" />
+  <section class="section bg-arabesque" aria-label="Wedding Questionnaire">
+    <div class="container">
+      <p>Please take a moment to fill out our wedding questionnaire. Your responses will help us better understand your preferences and ensure a memorable experience at {VENUE.NAME}.</p>
+      <p>You will have access to this questionnaire for 48 hours after visiting this page.</p>
+    </div>
+    <div class="google-form-wrapper">
+      <iframe 
+        src="https://docs.google.com/forms/d/e/1FAIpQLSdHchEN3g9r-3DrYMnZNzB9tVCjIhggiEwHFHI7rveUA1L5QA/viewform?embedded=true" 
+        width="700" 
+        height="520" 
+        title="Wedding Questionnaire"
+        frameborder="0" 
+        marginheight="0" 
+        marginwidth="0">
+        Loading…
+      </iframe>
+    </div>
+  </section>
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .google-form-wrapper {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-bottom: 100%; /* Adjust based on desktop form length */
+    overflow: hidden;
+  }
+
+  .google-form-wrapper iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  /* Increase height ratio on mobile devices where text wraps more */
+  @media screen and (max-width: 768px) {
+    .google-form-wrapper {
+      padding-bottom: 550%; 
+    }
+  }
+  p {
+    max-inline-size: 70ch;
+  }
+  .container {
+    display: grid;
+    justify-content: center;
+  }
+</style>

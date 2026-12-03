@@ -17,6 +17,7 @@ import { comparePricingEntries } from '../../lib/pricing-order';
 import { ICONS } from './icons';
 import ExportOptions, { type ExportFormat } from './ExportOptions';
 import DateRangeFieldset from './DateRangeFieldset';
+
 const to12HourTime = (time24: string) => {
   const [hourStr, minute] = time24.split(':');
   let hour = Number(hourStr);
@@ -314,9 +315,9 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
 
   const [globalFilter, setGlobalFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('active');
-  const [tableDatePreset, setTableDatePreset] = useState<TableDatePreset>('year');
-  const [tableFromDate, setTableFromDate] = useState(defaultTableRange.fromDate);
-  const [tableToDate, setTableToDate] = useState(defaultTableRange.toDate);
+  const [tableDatePreset, setTableDatePreset] = useState<TableDatePreset>('');
+  const [tableFromDate, setTableFromDate] = useState('');
+  const [tableToDate, setTableToDate] = useState('');
   const [sorting, setSorting] = useState<SortingState>([{ id: 'weddingDate', desc: true }]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 20 });
@@ -325,6 +326,10 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
   const [exportTo, setExportTo] = useState('');
   const [exportFmt, setExportFmt] = useState<ExportFormat>('csv');
   const [exporting, setExporting] = useState(false);
+  const [questionnaireEmails, setQuestionnaireEmails] = useState('');
+  const [sendingQuestionnaire, setSendingQuestionnaire] = useState(false);
+  const [copiedLinkStatus, setCopiedLinkStatus] = useState(false);
+  const [copiedCodeStatus, setCopiedCodeStatus] = useState(false);
 
   const detailsRef = useRef<HTMLDetailsElement>(null);
 
@@ -366,6 +371,17 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
   const flash = (text: string) => {
     setMsg(text);
     setTimeout(() => setMsg(''), 5000);
+  };
+
+  const copyToClipboard = async (text: string, statusSetter: (status: boolean) => void) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      statusSetter(true);
+      setTimeout(() => statusSetter(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+      flash('Failed to copy to clipboard');
+    }
   };
 
   const focusAndScrollToField = (id: string) => {
@@ -1034,6 +1050,67 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
     printWindow.document.close();
     printWindow.focus();
     printWindow.print();
+  };
+
+  const sendQuestionnaireEmails = async () => {
+    setError('');
+    setMsg('');
+
+    const currentUser = (window.netlifyIdentity as any)?.currentUser?.();
+    if (!currentUser) {
+      setError('You must be logged in to send emails');
+      return;
+    }
+
+    const authToken = currentUser?.token?.access_token;
+    if (!authToken) {
+      setError('Authentication token not found. Please log in again.');
+      return;
+    }
+
+    // Parse emails
+    const emails = questionnaireEmails
+      .split(/[,;]+/)
+      .map((e) => e.trim())
+      .filter((e) => e && e.includes('@'));
+
+    if (emails.length === 0) {
+      setError('Please enter at least one valid email address');
+      return;
+    }
+
+    setSendingQuestionnaire(true);
+
+    try {
+      const response = await fetch('/.netlify/functions/admin-send-wedding-questionnaire-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({
+          emails,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to send emails');
+      }
+
+      const result = await response.json();
+      if (result.failedEmails && result.failedEmails.length > 0) {
+        setError(`Failed to send to ${result.failedEmails.length} email(s): ${result.failedEmails.map((f: any) => f.email).join(', ')}`);
+      } else {
+        setMsg(`Successfully sent questionnaire email(s) to ${result.sent} recipient(s)`);
+        setQuestionnaireEmails('');
+        setTimeout(() => setMsg(''), 5000);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to send emails');
+    } finally {
+      setSendingQuestionnaire(false);
+    }
   };
 
   const exportWeddings = () => {
@@ -1758,6 +1835,99 @@ export default function WeddingsAdmin({ pricingEntries }: WeddingsAdminProps) {
               )}
             </div>
           </form>
+        </details>
+      </section>
+
+      <section className="admin-manager__section">
+        <details className="admin-manager__export">
+          <summary className="admin-manager__export-summary">
+            <h2 className="admin-manager__section-title">Wedding Questionnaire <small>- Send questionnaire link to guests</small></h2>
+          </summary>
+          <p><strong>Option 1:</strong> Copy the questionnaire link and access code below and send it to your guests.</p>
+          <div className="admin-manager__export-controls">
+              <div className="form-group">
+                <label className="form-label" htmlFor="wedding-questionnaire-link">Questionnaire Link</label>
+                <input
+                  type="text"
+                  id="wedding-questionnaire-link"
+                  className="form-input"
+                  value={import.meta.env.SITE + "wedding-questionnaire/login/"}
+                  readOnly
+                  style={{ flex: 1 }}
+                />
+                <button 
+                  type="button" 
+                  onClick={() => copyToClipboard(import.meta.env.SITE + "wedding-questionnaire/login/", setCopiedLinkStatus)}
+                  style={{
+                    backgroundColor: copiedLinkStatus ? '#4caf50' : undefined,
+                    color: copiedLinkStatus ? 'white' : undefined,
+                    transition: 'all 0.3s ease',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {copiedLinkStatus ? '✓ Copied!' : 'Copy Link'}
+                </button>
+              </div>
+              
+              <div className="form-group">
+                <label className="form-label" htmlFor="wedding-questionnaire-code">Six-Digit Access Code:</label>
+                <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    id="wedding-questionnaire-code"
+                    className="form-input"
+                    value={import.meta.env.PUBLIC_WEDDING_QUESTIONNAIRE_PASSWORD}
+                    readOnly
+                    style={{ flex: 1 }}
+                  />
+                  <button 
+                    type="button" 
+                    onClick={() => copyToClipboard(import.meta.env.PUBLIC_WEDDING_QUESTIONNAIRE_PASSWORD, setCopiedCodeStatus)}
+                    style={{
+                      backgroundColor: copiedCodeStatus ? '#4caf50' : undefined,
+                      color: copiedCodeStatus ? 'white' : undefined,
+                      transition: 'all 0.3s ease',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {copiedCodeStatus ? '✓ Copied!' : 'Copy Code'}
+                  </button>
+                </div>
+              </div>
+          </div>
+          <p><strong>Option 2:</strong> Send the questionnaire to your guests via email.</p>
+          <div className="admin-manager__export-controls">
+            {msg && <div className="admin-manager__msg" style={{ marginBottom: 'var(--space-4)' }}>{msg}</div>}
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="questionnaire-emails">Email Address(es)</label>
+              <input
+                id="questionnaire-emails"
+                type="text"
+                className="form-input"
+                placeholder="guest@example.com; another@example.com"
+                value={questionnaireEmails}
+                onChange={(e) => setQuestionnaireEmails(e.target.value)}
+              />
+              <small style={{ color: 'var(--color-text-muted)' }}>
+                Separate multiple emails with commas or semicolons. Guest will receive the access code in the email.
+              </small>
+            </div>
+
+            <div className="form-group is-button">
+              <button
+                className="btn btn--primary btn--sm"
+                onClick={sendQuestionnaireEmails}
+                disabled={sendingQuestionnaire || questionnaireEmails.trim() === ''}
+              >
+                {ICONS.Questionnaire}{' '}
+                {sendingQuestionnaire ? 'Sending...' : 'Send Questionnaire'}
+              </button>
+              <small style={{ color: 'var(--color-text-muted)' }}>
+                Email the questionnaire to any guest.
+              </small>
+            </div>
+          </div>
         </details>
       </section>
 
