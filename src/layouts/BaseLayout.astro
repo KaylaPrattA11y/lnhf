@@ -219,6 +219,7 @@ const pricingCookieName = `lnhf_pricing_seen_${pricingCookieVersion}`;
     <slot name="head" />
   </head>
 
+  <div id="snowflakes"></div>
   <body>
     <!-- Skip to main content (accessibility) -->
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -363,6 +364,27 @@ const pricingCookieName = `lnhf_pricing_seen_${pricingCookieVersion}`;
     </script>
   </body>
 </html>
+
+<script>
+  import Snowflakes from 'magic-snowflakes';
+
+  const snowflakes = new Snowflakes({maxSize: 50, maxOpacity: 0.75, count: 25, container: document.getElementById('snowflakes') || undefined});
+  snowflakes.start();
+</script>
+
+<style>
+  #snowflakes {
+    z-index: 9999;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    width: 100vw;
+    height: 100vh;
+    mix-blend-mode: color-dodge;
+    background: black;
+    color: white;
+  }
+</style>
 
 <style>
   .pricing-recommendation {
