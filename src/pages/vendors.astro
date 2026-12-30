@@ -4,6 +4,7 @@ import InteriorLayout from '@layouts/InteriorLayout.astro';
 import { getPublishedCollection } from '@lib/content-status';
 import CONTACT from '@data/contact';
 import VENUE from '@data/venue';
+import { compareVendorServices } from '@lib/vendor-services';
 
 const vendors = await getPublishedCollection('vendors');
 const vendorsWithContent = await Promise.all(
@@ -17,29 +18,9 @@ const vendorsWithContent = await Promise.all(
   }),
 );
 
-const serviceOrder = [
-  'Bartending',
-  'Catering',
-  'Decor',
-  'DJs and Entertainment',
-  'Florist',
-  'Photography',
-  'Transportation',
-  'Wedding Coordination',
-  'Other',
-];
-
-const serviceRank = new Map(serviceOrder.map((service, index) => [service, index]));
-
 const normalizedVendors = vendorsWithContent.map(({ vendor, Content, hasBodyContent }) => {
-  const data = vendor.data as typeof vendor.data & { vendorType?: string };
-  const services = Array.isArray(data.vendorServices)
-    ? data.vendorServices
-    : data.vendorServices
-      ? [data.vendorServices]
-      : data.vendorType
-        ? [data.vendorType]
-        : ['Other'];
+  const data = vendor.data;
+  const services = data.vendorServices.length ? data.vendorServices : ['Other'];
 
   return {
     id: vendor.id,
@@ -53,7 +34,7 @@ const normalizedVendors = vendorsWithContent.map(({ vendor, Content, hasBodyCont
 const vendorsGrouped = normalizedVendors
   .flatMap((vendor) => vendor.vendorServices.map((service) => ({ service, vendor })))
   .sort((a, b) => {
-    const byCategory = (serviceRank.get(a.service) ?? 999) - (serviceRank.get(b.service) ?? 999);
+    const byCategory = compareVendorServices(a.service, b.service);
     if (byCategory !== 0) return byCategory;
     const aSortOrder = a.vendor.sortOrder ?? 99;
     const bSortOrder = b.vendor.sortOrder ?? 99;

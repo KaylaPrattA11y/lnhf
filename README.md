@@ -297,6 +297,12 @@ Blog posts and FAQs are managed through TinaCMS. The CMS admin UI lives at `/adm
 // Body = the answer, written in MDX
 ```
 
+#### Vendors — `src/content/vendors/*.mdx`
+
+Enter one or more services as tags, pressing Enter or Add after each. New services
+are saved in title case and automatically appear as categories on the vendors page.
+Existing category names retain their established capitalization.
+
 ### Editing locally
 
 Run `npm run dev:cms`. Navigate to http://localhost:4321/admin. Changes are written directly to the MDX files in `src/content/`.

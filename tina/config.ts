@@ -1,5 +1,6 @@
 import React from 'react';
 import { defineConfig, type TinaCMS, useCMS } from 'tinacms';
+import { normalizeVendorService } from '../src/lib/vendor-services';
 
 type DraftCollection = {
   name: string;
@@ -379,6 +380,89 @@ const timeOnlyInput = (props: any) => {
   });
   const label = props.field.label ? React.createElement('label', { className: 'form-label', htmlFor: props.input.name }, props.field.label) : null;
   return React.createElement('div', { className: 'form-group' }, label, input);
+};
+
+type VendorServicesInputProps = {
+  input: {
+    name: string;
+    value: string[] | string | undefined;
+    onChange: (event: React.ChangeEvent<string>) => void;
+    onBlur: () => void;
+    onFocus: () => void;
+  };
+  meta: {
+    error?: string;
+    touched?: boolean;
+    submitFailed?: boolean;
+  };
+};
+
+const vendorServicesInput = ({ input, meta }: VendorServicesInputProps) => {
+  const [pending, setPending] = React.useState('');
+  const services = Array.isArray(input.value) ? input.value : input.value ? [input.value] : [];
+  const error = (meta.touched || meta.submitFailed) && meta.error;
+  const updateServices = (value: string[]) => {
+    // Tina types this as an event, but its final-form field accepts the list value.
+    // @ts-expect-error Tina's list-field onChange type does not allow list values.
+    input.onChange(value);
+  };
+  const addService = () => {
+    const service = normalizeVendorService(pending);
+    if (!service) return;
+    if (!services.some((existing) => normalizeVendorService(existing) === service)) {
+      updateServices([...services, service]);
+    }
+    setPending('');
+  };
+
+  return React.createElement(
+    'div',
+    { className: 'form-group pb-5' },
+    React.createElement('label', { className: 'form-label', htmlFor: input.name }, 'Service(s)'),
+    React.createElement('p', { id: `${input.name}-help`, style: { marginBottom: '0.5rem', fontSize: '0.875rem', color: '#6b7280' } }, 'Enter a service and press Enter or Add. Add at least one service.'),
+    React.createElement(
+      'ul',
+      { 'aria-label': 'Added services', style: { display: 'flex', flexWrap: 'wrap', gap: '0.5rem', listStyle: 'none', padding: 0, marginBottom: '0.5rem' } },
+      services.map((service, index) => React.createElement(
+        'li',
+        { key: `${service}-${index}`, style: { background: '#8e6e33', borderRadius: '1rem', padding: '0.15rem 0.25rem', fontSize: '0.875rem', color: '#fff' } },
+        service,
+        ' ',
+        React.createElement('button', {
+          type: 'button',
+          'aria-label': `Remove ${service}`,
+          onMouseDown: (event: React.MouseEvent<HTMLButtonElement>) => event.preventDefault(),
+          onClick: () => updateServices(services.filter((_, serviceIndex) => serviceIndex !== index)),
+        }, '×'),
+      )),
+    ),
+    React.createElement('input', {
+      id: input.name,
+      value: pending,
+      className: 'shadow-inner focus:shadow-outline focus:border-blue-500 focus:outline-none text-base placeholder:text-gray-300 px-3 py-2 text-gray-600 w-full bg-white border border-gray-200 transition-all ease-out duration-150 focus:text-gray-900 rounded',
+      'aria-describedby': error ? `${input.name}-help ${input.name}-error` : `${input.name}-help`,
+      'aria-invalid': Boolean(error),
+      onFocus: input.onFocus,
+      onChange: (event: React.ChangeEvent<HTMLInputElement>) => setPending(event.target.value),
+      onBlur: () => {
+        addService();
+        input.onBlur();
+      },
+      onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          addService();
+        }
+      },
+    }),
+    React.createElement('button', {
+      type: 'button',
+      style: { background: '#2d5563', border: 'none', cursor: 'pointer', marginLeft: '0.25rem', color: '#fff', padding: '0.5rem 1rem', borderRadius: '4px' },
+      onMouseDown: (event: React.MouseEvent<HTMLButtonElement>) => event.preventDefault(),
+      onClick: addService,
+    }, 'Add'),
+    error && React.createElement('p', { id: `${input.name}-error`, role: 'alert', style: { color: '#b91c1c' } }, error),
+  );
 };
 
 const statusFieldInput = (props: any) => {
@@ -789,18 +873,12 @@ export default defineConfig({
             label: 'Service(s)',
             type: 'string',
             list: true,
-            description: 'Select the services this vendor provides.',
-            options: [
-              { label: 'Bartending', value: 'Bartending' },
-              { label: 'Catering', value: 'Catering' },
-              { label: 'Decor', value: 'Decor' },
-              { label: 'DJs and Entertainment', value: 'DJs and Entertainment' },
-              { label: 'Florist', value: 'Florist' },
-              { label: 'Photography', value: 'Photography' },
-              { label: 'Transportation', value: 'Transportation' },
-              { label: 'Wedding Coordination', value: 'Wedding Coordination' },
-              { label: 'Other', value: 'Other' },
-            ],
+            ui: {
+              component: vendorServicesInput,
+              validate: (value: string[] | undefined) => (
+                value?.length ? undefined : 'Add at least one service.'
+              ),
+            },
           },
           {
             name: 'logo',

@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { normalizeVendorService } from './lib/vendor-services';
 
 const statusSchema = z.enum(['draft', 'published']).optional().default('draft');
 
@@ -77,13 +78,13 @@ const vendors = defineCollection({
     name: z.string(),
     vendorServices: z
       .union([
-        z.enum(['Bartending', 'Catering', 'Decor', 'DJs and Entertainment', 'Florist', 'Photography', 'Transportation', 'Wedding Coordination', 'Other']),
-        z.array(z.enum(['Bartending', 'Catering', 'Decor', 'DJs and Entertainment', 'Florist', 'Photography', 'Transportation', 'Wedding Coordination', 'Other'])),
+        z.string().trim().min(1),
+        z.array(z.string().trim().min(1)),
       ])
       .optional()
       .transform((value) => {
         if (!value) return [];
-        return Array.isArray(value) ? value : [value];
+        return [...new Set((Array.isArray(value) ? value : [value]).map(normalizeVendorService))];
       }),
     logo: z.string().optional(),
     website: z.string().optional(),
