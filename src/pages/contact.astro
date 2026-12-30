@@ -150,6 +150,35 @@ import VENUE from '@data/venue';
           </div>
 
           <div class="form-group">
+            <label class="form-label" for="c-hear-about">How did you hear about us?</label>
+            <select class="form-select" id="c-hear-about" name="hear-about-us" aria-controls="c-hear-about-other-group">
+              <option>Select...</option>
+              <option value="Search Engine">Search Engine</option>
+              <option value="Social Media">Social Media</option>
+              <option value="Friend or Family">Friend or Family</option>
+              <option value="Referral">Referral</option>
+              <option value="Other">Other</option>
+            </select>
+
+            <div id="c-hear-about-other-group" hidden>
+              <label class="form-label" for="c-hear-about-other">
+                Please specify <span class="required" aria-hidden="true">*</span>
+              </label>
+              <input
+                class="form-input"
+                type="text"
+                id="c-hear-about-other"
+                name="hear-about-us-other"
+                placeholder="How did you hear about us?"
+                maxlength="100"
+                required
+                disabled
+              />
+              <span class="form-error" id="c-hear-about-other-error" role="alert" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
             <label class="form-label" for="c-message">
               Message <span class="required" aria-hidden="true">*</span>
             </label>
@@ -183,6 +212,19 @@ import VENUE from '@data/venue';
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   
   if (form) {
+    const hearAbout = document.getElementById('c-hear-about');
+    const hearAboutOtherGroup = document.getElementById('c-hear-about-other-group');
+    const hearAboutOther = document.getElementById('c-hear-about-other');
+    if (hearAbout instanceof HTMLSelectElement && hearAboutOtherGroup && hearAboutOther instanceof HTMLInputElement) {
+      const updateHearAboutOther = () => {
+        const isOther = hearAbout.value === 'Other';
+        hearAboutOtherGroup.hidden = !isOther;
+        hearAboutOther.disabled = !isOther;
+      };
+      hearAbout.addEventListener('change', updateHearAboutOther);
+      updateHearAboutOther();
+    }
+
     const uniqueVisitorIdInput = form.elements.namedItem('umami-visitor-id') as HTMLInputElement | null;
     if (uniqueVisitorIdInput) {
       uniqueVisitorIdInput.value = getVisitorId();
@@ -208,6 +250,11 @@ import VENUE from '@data/venue';
         errorEl: document.getElementById('c-message-error') as HTMLElement,
         validate: (v: string) => v.trim() ? '' : 'Please enter a message.',
       },
+      {
+        el: document.getElementById('c-hear-about-other') as HTMLInputElement,
+        errorEl: document.getElementById('c-hear-about-other-error') as HTMLElement,
+        validate: (v: string) => v.trim() ? '' : 'Please specify how you heard about us.',
+      }
     ];
 
     const generalErrorMessage = `Sorry, there was an error sending your message. Please try again or give us a call at ${CONTACT.PHONE}.`;
